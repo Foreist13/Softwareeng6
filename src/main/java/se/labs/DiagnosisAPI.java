@@ -9,7 +9,9 @@ import net.datafaker.Faker;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 @Path("/diagnosis")
@@ -78,8 +80,16 @@ public class DiagnosisAPI {
     @Path("/{id}/risk")
     @Produces(MediaType.TEXT_PLAIN)
     public Response getRisk(@PathParam("id") String id) {
-        // TODO (Part 2)
-        throw new UnsupportedOperationException("Not implemented yet");
+        Optional<Diagnosis> found = repository.findByIdString(id);
+        if (found.isEmpty()) {
+            return Response.status(404).build();
+        }
+        Diagnosis diagnosis = found.get();
+        int age = Period.between(diagnosis.dateOfBirth, LocalDate.now()).getYears();
+        String risk = RiskCalculator.calculate(age,
+                diagnosis.activeMedications.size(),
+                diagnosis.diseaseHistory.size());
+        return Response.ok(risk).build();
     }
 
 }
