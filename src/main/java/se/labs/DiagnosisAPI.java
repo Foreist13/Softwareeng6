@@ -11,7 +11,6 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
-import java.util.Optional;
 import java.util.Random;
 
 @Path("/diagnosis")
@@ -80,16 +79,16 @@ public class DiagnosisAPI {
     @Path("/{id}/risk")
     @Produces(MediaType.TEXT_PLAIN)
     public Response getRisk(@PathParam("id") String id) {
-        Optional<Diagnosis> found = repository.findByIdString(id);
-        if (found.isEmpty()) {
-            return Response.status(404).build();
-        }
-        Diagnosis diagnosis = found.get();
-        int age = Period.between(diagnosis.dateOfBirth, LocalDate.now()).getYears();
-        String risk = RiskCalculator.calculate(age,
+        return repository.findByIdString(id)
+                .map(diagnosis -> Response.ok(riskOf(diagnosis, LocalDate.now())).build())
+                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+    }
+
+    private static String riskOf(Diagnosis diagnosis, LocalDate today) {
+        int age = Period.between(diagnosis.dateOfBirth, today).getYears();
+        return RiskCalculator.calculate(age,
                 diagnosis.activeMedications.size(),
                 diagnosis.diseaseHistory.size());
-        return Response.ok(risk).build();
     }
 
 }
