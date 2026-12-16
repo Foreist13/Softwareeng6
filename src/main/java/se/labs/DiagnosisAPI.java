@@ -9,8 +9,6 @@ import net.datafaker.Faker;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.time.LocalDate;
-import java.time.Period;
-import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.Random;
 
@@ -71,17 +69,7 @@ public class DiagnosisAPI {
                     .build();
         }
 
-        var today = LocalDate.now();
-
-        IntSummaryStatistics ageStatistics = diagnoses.stream()
-                .mapToInt(d -> Period.between(d.dateOfBirth, today).getYears())
-                .summaryStatistics();
-
-        var stats = new AgeStats(
-                ageStatistics.getAverage(),
-                ageStatistics.getMin(),
-                ageStatistics.getMax()
-        );
+        var stats = AgeStatsCalculator.calculate(diagnoses, LocalDate.now());
 
         return Response.ok(stats).build();
     }

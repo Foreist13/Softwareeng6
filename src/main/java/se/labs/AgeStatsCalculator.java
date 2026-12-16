@@ -1,6 +1,8 @@
 package se.labs;
 
 import java.time.LocalDate;
+import java.time.Period;
+import java.util.IntSummaryStatistics;
 import java.util.List;
 
 public class AgeStatsCalculator {
@@ -13,8 +15,18 @@ public class AgeStatsCalculator {
      */
     public static AgeStats calculate(List<Diagnosis> diagnoses,
                                      LocalDate today) {
-        // TODO (Part 1): move the age statistics logic
-        // from DiagnosisAPI.getAgeStats() here
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (diagnoses.isEmpty()) {
+            throw new IllegalArgumentException("No patients to calculate statistics for");
+        }
+
+        IntSummaryStatistics ageStatistics = diagnoses.stream()
+                .mapToInt(d -> Period.between(d.dateOfBirth, today).getYears())
+                .summaryStatistics();
+
+        return new AgeStats(
+                ageStatistics.getAverage(),
+                ageStatistics.getMin(),
+                ageStatistics.getMax()
+        );
     }
 }
