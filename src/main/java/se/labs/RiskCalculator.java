@@ -8,7 +8,25 @@ public class RiskCalculator {
      */
     public static String calculate(int age, int medicationCount,
                                    int diseaseCount) {
-        // TODO (Part 2)
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (age < 0 || medicationCount < 0 || diseaseCount < 0) {
+            throw new IllegalArgumentException("Values must not be negative");
+        }
+        int points = 0;
+        if (age >= 65) {
+            points++;
+        }
+        if (medicationCount >= 5) {
+            points++;
+        }
+        if (diseaseCount >= 2) {
+            points++;
+        }
+        if (points == 0) {
+            return "LOW";
+        }
+        if (points == 1) {
+            return "MEDIUM";
+        }
+        return "HIGH";
     }
 }
