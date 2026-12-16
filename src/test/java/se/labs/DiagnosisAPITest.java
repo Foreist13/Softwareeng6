@@ -88,4 +88,43 @@ class DiagnosisAPITest {
         assertEquals(new AgeStats(30.0, 20, 40), response.getEntity());
     }
 
+    @Test
+    void risk_unknownId_returns404() {
+        when(repository.findByIdString("unknown")).thenReturn(Optional.empty());
+
+        Response response = api.getRisk("unknown");
+
+        assertEquals(404, response.getStatus());
+    }
+
+    @Test
+    void risk_patientWithNoRiskFactors_returnsLow() {
+        when(repository.findByIdString("1")).thenReturn(Optional.of(patient(30, 0, 0)));
+
+        Response response = api.getRisk("1");
+
+        assertEquals(200, response.getStatus());
+        assertEquals("LOW", response.getEntity());
+    }
+
+    @Test
+    void risk_seniorPatient_returnsMedium() {
+        when(repository.findByIdString("1")).thenReturn(Optional.of(patient(70, 0, 0)));
+
+        Response response = api.getRisk("1");
+
+        assertEquals(200, response.getStatus());
+        assertEquals("MEDIUM", response.getEntity());
+    }
+
+    @Test
+    void risk_patientWithManyFactors_returnsHigh() {
+        when(repository.findByIdString("1")).thenReturn(Optional.of(patient(70, 5, 2)));
+
+        Response response = api.getRisk("1");
+
+        assertEquals(200, response.getStatus());
+        assertEquals("HIGH", response.getEntity());
+    }
+
 }
