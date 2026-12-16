@@ -68,6 +68,24 @@ class DiagnosisAPITest {
         assertEquals(404, response.getStatus());
     }
 
-    // TODO: write your tests here
+    @Test
+    void createDiagnosis_createCount5_returns201AndPersistsFiveTimes() {
+        api.createCount = 5;
+
+        Response response = api.createDiagnosis();
+
+        assertEquals(201, response.getStatus());
+        verify(repository, times(5)).persist(any(Diagnosis.class));
+    }
+
+    @Test
+    void ageStats_twoPatients_returnsMeanYoungestAndOldest() {
+        when(repository.listAll()).thenReturn(List.of(patient(20, 0, 0), patient(40, 0, 0)));
+
+        Response response = api.getAgeStats();
+
+        assertEquals(200, response.getStatus());
+        assertEquals(new AgeStats(30.0, 20, 40), response.getEntity());
+    }
 
 }
