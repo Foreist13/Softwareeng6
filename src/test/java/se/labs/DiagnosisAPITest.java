@@ -1,0 +1,73 @@
+package se.labs;
+
+import jakarta.ws.rs.core.Response;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+// enables Mockito annotations in this class
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class DiagnosisAPITest {
+
+    // @Mock creates a fake object: every method does nothing and returns
+    // an "empty" value (null, 0, false, empty list, Optional.empty())
+    // unless you tell it otherwise with when(...).
+    @Mock
+    DiagnosisRepository repository;
+
+    // @InjectMocks creates a real DiagnosisAPI and puts the mock above
+    // into its field. A new DiagnosisAPI and a new mock are created
+    // before every single test.
+    @InjectMocks
+    DiagnosisAPI api;
+
+    /**
+     * Helper that creates a patient of the given age with the given number
+     * of (made-up) medications and diseases, e.g. patient(70, 5, 0).
+     */
+    static Diagnosis patient(int age, int medicationCount, int diseaseCount) {
+        var diagnosis = new Diagnosis();
+        diagnosis.firstName = "Jan";
+        diagnosis.lastName = "Kowalski";
+        diagnosis.dateOfBirth = LocalDate.now().minusYears(age);
+        diagnosis.activeMedications = new ArrayList<>();
+        for (int i = 1; i <= medicationCount; i++) {
+            diagnosis.activeMedications.add("Medication " + i);
+        }
+        diagnosis.diseaseHistory = new ArrayList<>();
+        for (int i = 1; i <= diseaseCount; i++) {
+            diagnosis.diseaseHistory.add("Disease " + i);
+        }
+        return diagnosis;
+    }
+
+    // Example test - arrange, act, assert
+    @Test
+    void ageStats_noPatients_returns404() {
+        // arrange: the database is empty
+        when(repository.listAll()).thenReturn(List.of());
+
+        // act: call the endpoint method directly, like a normal Java method
+        Response response = api.getAgeStats();
+
+        // assert
+        assertEquals(404, response.getStatus());
+    }
+
+    // TODO: write your tests here
+
+}

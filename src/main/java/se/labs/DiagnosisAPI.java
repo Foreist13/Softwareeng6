@@ -1,6 +1,7 @@
 package se.labs;
 
 import io.quarkus.logging.Log;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -15,6 +16,12 @@ import java.util.Random;
 
 @Path("/diagnosis")
 public class DiagnosisAPI {
+
+    // Quarkus initializes and manages this field automatically
+    // when the application runs.
+    // In unit tests, Mockito replaces it with a mock instead.
+    @Inject
+    DiagnosisRepository repository;
 
     @ConfigProperty(name = "diagnosis.count")
     Integer createCount;
@@ -34,7 +41,7 @@ public class DiagnosisAPI {
             diagnosis.lastProvider = faker.careProvider().hospitalName();
             diagnosis.bloodType = faker.bloodtype().bloodGroup();
 
-            diagnosis.persist();
+            repository.persist(diagnosis);
         }
 
         return Response.status(Response.Status.CREATED).build();
@@ -43,12 +50,12 @@ public class DiagnosisAPI {
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public List<Diagnosis> getAll() {
-        return Diagnosis.listAll();
+        return repository.listAll();
     }
 
     @DELETE
     public Response deleteAll() {
-        Diagnosis.deleteAll();
+        repository.deleteAll();
         return Response.ok().build();
     }
 
@@ -56,7 +63,7 @@ public class DiagnosisAPI {
     @Path("/age-stats")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getAgeStats() {
-        List<Diagnosis> diagnoses = Diagnosis.listAll();
+        List<Diagnosis> diagnoses = repository.listAll();
 
         if (diagnoses.isEmpty()) {
             return Response.status(Response.Status.NOT_FOUND)
@@ -77,6 +84,14 @@ public class DiagnosisAPI {
         );
 
         return Response.ok(stats).build();
+    }
+
+    @GET
+    @Path("/{id}/risk")
+    @Produces(MediaType.TEXT_PLAIN)
+    public Response getRisk(@PathParam("id") String id) {
+        // TODO (Part 2)
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
 }
