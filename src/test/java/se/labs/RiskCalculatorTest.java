@@ -60,6 +60,17 @@ class RiskCalculatorTest {
         assertEquals("HIGH", RiskCalculator.calculate(70, 6, 3));
     }
 
+    // requirement change: patients aged 80 or more are always HIGH
+    @Test
+    void age79_noOtherFactors_isMedium() {
+        assertEquals("MEDIUM", RiskCalculator.calculate(79, 0, 0));
+    }
+
+    @Test
+    void age80_noOtherFactors_isHigh() {
+        assertEquals("HIGH", RiskCalculator.calculate(80, 0, 0));
+    }
+
     // invalid input
     @Test
     void negativeAge_throws() {
